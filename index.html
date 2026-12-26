@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NoRedirect WebExtension — Справка и примеры правил</title>
+  <style>
+    :root {
+      --bg-page: #f9f9fb;
+      --bg-card: #ffffff;
+      --bg-code: #f0f0f4;
+      --text-main: #15141a;
+      --text-muted: #5b5b66;
+      --border-color: #cfcfd8;
+      --accent: #0060df;
+      --accent-hover: #0250bb;
+      --accent-text: #ffffff;
+      --badge-bg: #e0e0e6;
+      --note-bg: #eef4ff;
+      --note-border: #0060df;
+      --table-stripe: #f5f5f8;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-page: #1c1b22;
+        --bg-card: #23222b;
+        --bg-code: #15141a;
+        --text-main: #fbfbfe;
+        --text-muted: #cfcfd8;
+        --border-color: #42414d;
+        --accent: #00ddff;
+        --accent-hover: #80ebff;
+        --accent-text: #15141a;
+        --badge-bg: #32313c;
+        --note-bg: #1a2a3a;
+        --note-border: #00ddff;
+        --table-stripe: #2b2a33;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--text-main);
+      background-color: var(--bg-page);
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 700;
+    }
+
+    .lang-switch {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      margin-top: 0;
+      margin-bottom: 14px;
+      font-size: 20px;
+      font-weight: 600;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 8px;
+    }
+
+    h3 {
+      margin-top: 20px;
+      margin-bottom: 10px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    p {
+      margin-top: 0;
+      margin-bottom: 12px;
+    }
+
+    ul, ol {
+      margin-top: 0;
+      margin-bottom: 14px;
+      padding-left: 22px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 13.5px;
+      background: var(--bg-code);
+      padding: 2px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border-color);
+    }
+
+    .code-block {
+      position: relative;
+      margin: 12px 0 18px;
+    }
+
+    pre {
+      margin: 0;
+      padding: 14px 16px;
+      background: var(--bg-code);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 13.5px;
+      line-height: 1.5;
+      user-select: all;
+    }
+
+    .code-block-json pre {
+      padding-right: 175px;
+    }
+
+    .code-actions {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn {
+      display: inline-block;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 4px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-main);
+      text-decoration: none;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      text-decoration: none;
+    }
+
+    .callout {
+      background: var(--note-bg);
+      border-left: 4px solid var(--note-border);
+      padding: 12px 16px;
+      border-radius: 4px;
+      margin: 14px 0;
+    }
+
+    .callout p:last-child {
+      margin-bottom: 0;
+    }
+
+    .download-row {
+      margin-top: 12px;
+    }
+
+    .checkbox-list {
+      list-style: none;
+      padding-left: 4px;
+    }
+
+    .checkbox-list li {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--badge-bg);
+      border: 1px solid var(--border-color);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--bg-code);
+      font-weight: 600;
+    }
+
+    tbody tr:nth-child(even) {
+      background: var(--table-stripe);
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-top: -6px;
+      margin-bottom: 10px;
+    }
+
+    details {
+      margin-top: 16px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 10px 14px;
+      background: var(--bg-page);
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      user-select: none;
+    }
+
+    details[open] summary {
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-color);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>NoRedirect WebExtension</h1>
+      <div class="lang-switch">
+        <span>Русский</span> | <a href="https://chico-gordo.github.io/NoRedirect-WE/">English</a>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>О расширении и возможностях</h2>
+      <p>
+        Оригинальное XUL-расширение <a href="http://code.kliu.org/noredirect/" target="_blank" rel="noopener noreferrer">NoRedirect</a> от Kai Liu позволяло перехватывать и контролировать перенаправления: бороться с редиректами провайдеров при ошибках DNS, просматривать конечный адрес сокращённых ссылок и блокировать нежелательные переходы.
+      </p>
+      <p>
+        <strong>Google Gemini</strong> на основе логики и интерфейса оригинального дополнения написал с нуля современный порт на WebExtensions (Manifest V2) с полным сохранением совместимости со старыми правилами.
+      </p>
+
+      <h3>Основные возможности и отличия от оригинальной XUL-версии</h3>
+      <ul>
+        <li>
+          <strong>Перехват 4 типов редиректов:</strong>
+          <ol>
+            <li><strong>Query-редиректы</strong> (до отправки запроса в сеть) — извлекает целевой URL из популярных GET-параметров (<code>url</code>, <code>to</code>, <code>target</code>, <code>redirect</code>, <code>goto</code>, <code>retpath</code> и др.), поддерживает двойное URL-декодирование и Base64 / Base64URL (включая кириллицу UTF-8).</li>
+            <li><strong>Стандартные HTTP-редиректы</strong> (<code>301</code>, <code>302</code>, <code>303</code>, <code>307</code>, <code>308</code>) по заголовку <code>Location</code> (с игнорированием технических переходов <code>http → https</code>, добавления/удаления <code>www.</code> и закрывающего <code>/</code>).</li>
+            <li><strong>HTTP-заголовок Refresh</strong> (в том числе при статусе <code>200 OK</code>).</li>
+            <li><strong>HTML Meta-Refresh</strong> (анализ первых 32 КБ ответа <code>text/html</code> с предварительным вырезанием блоков <code>&lt;noscript&gt;</code>, чтобы избежать ложных срабатываний).</li>
+          </ol>
+        </li>
+        <li>
+          <strong>Информативная заглушка при блокировке:</strong> показывает исходный и целевой адреса, цветные бейджи типа перехвата (<span class="badge">[HTTP 30*]</span>, <span class="badge">[Query]</span>, <span class="badge">[Meta-Refresh]</span>), кнопку <em>«Перейти один раз»</em> (временный обход на 5 секунд с прямым переходом на конечный URL) и форму быстрого добавления правила в список.
+        </li>
+        <li>
+          <strong>Улучшенное управление правилами в настройках:</strong> добавлены чекбоксы для временного отключения отдельных правил без удаления, кнопки быстрого перемещения в самый верх/низ списка, сохранение списка в JSON и прямой импорт правил из классического XUL-расширения (<code>extensions.noredirect.list</code>).
+        </li>
+        <li>
+          <strong>Локализация:</strong> русский и английский интерфейсы (переключение в настройках или автоматически по языку браузера).
+        </li>
+      </ul>
+
+      <div class="callout">
+        <p>
+          <strong>Совместимость и установка:</strong> проверено в Firefox 140 (подходит для ветки ESR 153 и любых сборок с поддержкой Manifest V2). Расширение не подписано на AMO, поэтому устанавливается как неподписанный <code>.xpi</code> (<a href="https://forum.mozilla-russia.org/viewtopic.php?id=70326" target="_blank" rel="noopener noreferrer">инструкция по отключению проверки подписей</a>) в Firefox ESR / Developer Edition / Nightly или форках (LibreWolf, Waterfox и др.).
+        </p>
+        <div class="download-row">
+          <a class="btn btn-primary" href="https://cloud.disroot.org/s/SoN8LbEdabSFj2Y/download">Скачать noredirect-we.xpi (Disroot)</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Руководство для начинающих: как устроена логика правил</h2>
+      <p>
+        Это руководство поможет быстро настроить <strong>NoRedirect WebExtension</strong> с нуля на примере «чёрного списка» (когда блокируются только выбранные редиректоры и сокращатели ссылок).
+      </p>
+      <ol>
+        <li><strong>Порядок проверки — сверху вниз:</strong> расширение проверяет правила строго по порядку (<code>#1</code>, <code>#2</code>, ...) и останавливается на <strong>первом совпавшем правиле</strong>.</li>
+        <li><strong>От частного к общему:</strong> более конкретные правила (например, исключения или отдельные разделы сайта) всегда размещайте <strong>выше</strong> широких масок.</li>
+        <li><strong>Стратегия «чёрного списка»:</strong> если вы только начинаете работать с расширением, проще всего добавлять правила только для тех сервисов, редиректы с которых вы хотите перехватывать и проверять перед переходом.</li>
+      </ol>
+
+      <h3>Настройки флажков для базового «чёрного списка»</h3>
+      <p>Для всех приведённых ниже примеров выставите следующие параметры в таблице настроек:</p>
+      <ul class="checkbox-list">
+        <li><span>☑️</span> <span><strong>✓ (Включено):</strong> отмечено</span></li>
+        <li><span>☑️</span> <span><strong>Источник:</strong> отмечено <em>(проверяем исходный URL ссылки-обёртки или сокращателя)</em></span></li>
+        <li><span>⬜</span> <span><strong>Разрешить:</strong> не отмечено <em>(останавливаем редирект и показываем страницу предпросмотра)</em></span></li>
+        <li><span>⬜</span> <span><strong>Ошибка DNS:</strong> не отмечено</span></li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Готовые правила (RegEx) для «чёрного списка»</h2>
+      <p class="subtitle">Нажмите на любой блок с кодом, чтобы выделить его целиком, и скопируйте через <code>Ctrl+C</code>.</p>
+
+      <h3>1. Промежуточные страницы («уводилки») соцсетей и платформ</h3>
+      <p class="subtitle">Особенно пригодятся, если вы не используете блокировщики рекламы (uBlock Origin) или менеджеры редиректов:</p>
+      <div class="code-block">
+        <pre>^https?://vk\.com/away\.php\?
+^https?://steamcommunity\.com/linkfilter/
+^https?://(?:www\.)?youtube\.com/redirect\?
+^https?://(?:l|lm)\.(?:facebook|instagram)\.com/</pre>
+      </div>
+
+      <h3>2. Поисковые редиректоры</h3>
+      <p class="subtitle">Перехватывает ссылки-обёртки из выдачи и сервисов Google (открытый целевой URL извлекается мгновенно на уровне Query-параметров):</p>
+      <div class="code-block">
+        <pre>^https?://(?:www\.)?google\.[a-z.]+/(?:goto|url)\?</pre>
+      </div>
+
+      <h3>3. Популярные сокращатели ссылок</h3>
+      <p class="subtitle">Позволяет увидеть, куда на самом деле ведёт короткая ссылка, до перехода на конечный сайт:</p>
+      <div class="code-block">
+        <pre>^https?://(?:vk\.cc|ya\.cc|ok\.me|t\.co|t\.ly|is\.gd|v\.gd|(?:[a-z0-9-]+\.)?surl\.li)/
+^https?://(?:amzn|bit|clck|cutt|goo|rb|shorturl|tiny(?:url)?|wp)\.[a-z]{2,}/\S+</pre>
+      </div>
+
+      <details>
+        <summary>Бонус для пользователей uBlock Origin: сквозной переход и очистка параметров Яндекс Кликера (clck.ru / ya.cc)</summary>
+        <p>
+          После проверки короткой ссылки <code>clck.ru</code> или <code>ya.cc</code> в <strong>NoRedirect</strong> нажатие кнопки <em>«Перейти один раз»</em> сначала отправляет браузер на промежуточный шлюз <code>sba.yandex.ru/redirect?...</code>, который добавляет в адресную строку трекинговые GET-параметры (<code>client=clck</code>, <code>request_id</code>, <code>sign</code>).
+        </p>
+        <p>
+          Если вы используете <strong>uBlock Origin</strong>, можно добавить эти два фильтра в раздел <em>«Мои фильтры»</em>, чтобы проскакивать шлюз <code>sba.yandex.ru</code> напрямую и сразу очищать хвост параметров:
+        </p>
+        <div class="code-block">
+          <pre>! Яндекс Кликер (после остановки clck.ru / ya.cc в NoRedirect WE)
+||sba.yandex.ru/redirect?$doc,urlskip=?url
+! Очистка хвоста Яндекс Кликера (clck.ru / sba.yandex.ru)
+$removeparam=/^(?:client=clck|request_id=\d+-\d+|sign=[0-9a-f]{32})$/</pre>
+        </div>
+      </details>
+    </section>
+
+    <section class="card">
+      <h2>Почему при переходе по короткой ссылке экран блокировки может не появиться?</h2>
+      <p>
+        Иногда при клике по сокращённой ссылке открывается обычная веб-страница самого сервиса сокращения, а не окно <strong>NoRedirect</strong>. Это не ошибка расширения, а особенность ответа сервера:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Пример ситуации</th>
+              <th>Что происходит на самом деле</th>
+              <th>Почему NoRedirect не срабатывает</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Обычная рабочая короткая ссылка</strong></td>
+              <td>Сервер возвращает HTTP-статус <code>301</code> / <code>302</code> с заголовком <code>Location: ...</code> (или Query-параметр).</td>
+              <td><strong>NoRedirect срабатывает</strong> и показывает страницу предпросмотра с целевым URL.</td>
+            </tr>
+            <tr>
+              <td><strong>Защита от спама / предупреждение</strong><br><em>(например, старые или подозрительные ссылки Bitly)</em></td>
+              <td>Сервер отдаёт обычную HTML-страницу (<code>200 OK</code>) с предупреждением и кнопкой «Продолжить переход».</td>
+              <td>Автоматического редиректа нет — переход происходит только по ручному клику пользователя на странице сервиса.</td>
+            </tr>
+            <tr>
+              <td><strong>Несуществующий короткий код</strong><br><em>(например, неверный адрес на <code>clck.ru</code>)</em></td>
+              <td>Сервер возвращает страницу ошибки (<code>404 Not Found</code> или <code>200 OK</code> с пустым шаблоном при отключённом JS).</td>
+              <td>Заголовок <code>Location</code> отсутствует, перенаправления нет — браузер просто показывает ответ сервера.</td>
+            </tr>
+            <tr>
+              <td><strong>Ссылка заблокирована модераторами</strong><br><em>(например, отключённая ссылка на <code>is.gd</code>)</em></td>
+              <td>Сервер отдаёт информационную HTML-страницу (<code>200 OK</code>) с сообщением о нарушении правил сервиса.</td>
+              <td>Сервер не перенаправляет браузер на целевой сайт, поэтому перехватывать нечего.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout">
+        <p>
+          <strong>Главное правило:</strong> для HTTP-уровня <strong>NoRedirect</strong> не блокирует сам запрос к домену сокращателя, а дожидается ответа сервера. Если сервер прислал код редиректа (<code>301</code>, <code>302</code>, <code>303</code>, <code>307</code>, <code>308</code>), заголовок <code>Refresh</code> или HTML-тег <code>&lt;meta http-equiv="refresh"&gt;</code>, расширение перехватит переход. Если же сервер отдал обычную страницу (<code>200 OK</code> или <code>404</code>), браузер отобразит её как обычный сайт.
+        </p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Готовый JSON-шаблон для быстрого импорта</h2>
+      <p>
+        Вы можете скачать готовый файл или скопировать код ниже (нажмите на блок, чтобы выделить текст целиком) и загрузить его через кнопку <strong>«Импорт из JSON»</strong> на странице настроек расширения:
+      </p>
+      <div class="code-block code-block-json">
+        <div class="code-actions">
+          <a class="btn btn-primary" href="data:application/json;charset=utf-8,%5B%0A%20%20%7B%0A%20%20%20%20%22enabled%22%3A%20true%2C%0A%20%20%20%20%22pattern%22%3A%20%22%5Ehttps%3F%3A//vk%5C%5C.com/away%5C%5C.php%5C%5C%3F%22%2C%0A%20%20%20%20%22isSource%22%3A%20true%2C%0A%20%20%20%20%22allow%22%3A%20false%2C%0A%20%20%20%20%22dnsError%22%3A%20false%0A%20%20%7D%2C%0A%20%20%7B%0A%20%20%20%20%22enabled%22%3A%20true%2C%0A%20%20%20%20%22pattern%22%3A%20%22%5Ehttps%3F%3A//steamcommunity%5C%5C.com/linkfilter/%22%2C%0A%20%20%20%20%22isSource%22%3A%20true%2C%0A%20%20%20%20%22allow%22%3A%20false%2C%0A%20%20%20%20%22dnsError%22%3A%20false%0A%20%20%7D%2C%0A%20%20%7B%0A%20%20%20%20%22enabled%22%3A%20true%2C%0A%20%20%20%20%22pattern%22%3A%20%22%5Ehttps%3F%3A//%28%3F%3Awww%5C%5C.%29%3Fyoutube%5C%5C.com/redirect%5C%5C%3F%22%2C%0A%20%20%20%20%22isSource%22%3A%20true%2C%0A%20%20%20%20%22allow%22%3A%20false%2C%0A%20%20%20%20%22dnsError%22%3A%20false%0A%20%20%7D%2C%0A%20%20%7B%0A%20%20%20%20%22enabled%22%3A%20true%2C%0A%20%20%20%20%22pattern%22%3A%20%22%5Ehttps%3F%3A//%28%3F%3Al%7Clm%29%5C%5C.%28%3F%3Afacebook%7Cinstagram%29%5C%5C.com/%22%2C%0A%20%20%20%20%22isSource%22%3A%20true%2C%0A%20%20%20%20%22allow%22%3A%20false%2C%0A%20%20%20%20%22dnsError%22%3A%20false%0A%20%20%7D%2C%0A%20%20%7B%0A%20%20%20%20%22enabled%22%3A%20true%2C%0A%20%20%20%20%22pattern%22%3A%20%22%5Ehttps%3F%3A//%28%3F%3Awww%5C%5C.%29%3Fgoogle%5C%5C.%5Ba-z.%5D%2B/%28%3F%3Agoto%7Curl%29%5C%5C%3F%22%2C%0A%20%20%20%20%22isSource%22%3A%20true%2C%0A%20%20%20%20%22allow%22%3A%20false%2C%0A%20%20%20%20%22dnsError%22%3A%20false%0A%20%20%7D%2C%0A%20%20%7B%0A%20%20%20%20%22enabled%22%3A%20true%2C%0A%20%20%20%20%22pattern%22%3A%20%22%5Ehttps%3F%3A//%28%3F%3Avk%5C%5C.cc%7Cya%5C%5C.cc%7Cok%5C%5C.me%7Ct%5C%5C.co%7Ct%5C%5C.ly%7Cis%5C%5C.gd%7Cv%5C%5C.gd%7C%28%3F%3A%5Ba-z0-9-%5D%2B%5C%5C.%29%3Fsurl%5C%5C.li%29/%22%2C%0A%20%20%20%20%22isSource%22%3A%20true%2C%0A%20%20%20%20%22allow%22%3A%20false%2C%0A%20%20%20%20%22dnsError%22%3A%20false%0A%20%20%7D%2C%0A%20%20%7B%0A%20%20%20%20%22enabled%22%3A%20true%2C%0A%20%20%20%20%22pattern%22%3A%20%22%5Ehttps%3F%3A//%28%3F%3Aamzn%7Cbit%7Cclck%7Ccutt%7Cgoo%7Crb%7Cshorturl%7Ctiny%28%3F%3Aurl%29%3F%7Cwp%29%5C%5C.%5Ba-z%5D%7B2%2C%7D/%5C%5CS%2B%22%2C%0A%20%20%20%20%22isSource%22%3A%20true%2C%0A%20%20%20%20%22allow%22%3A%20false%2C%0A%20%20%20%20%22dnsError%22%3A%20false%0A%20%20%7D%0A%5D" download="noredirect-rules.json">Скачать rules.json</a>
+        </div>
+        <pre>[
+  {
+    "enabled": true,
+    "pattern": "^https?://vk\\.com/away\\.php\\?",
+    "isSource": true,
+    "allow": false,
+    "dnsError": false
+  },
+  {
+    "enabled": true,
+    "pattern": "^https?://steamcommunity\\.com/linkfilter/",
+    "isSource": true,
+    "allow": false,
+    "dnsError": false
+  },
+  {
+    "enabled": true,
+    "pattern": "^https?://(?:www\\.)?youtube\\.com/redirect\\?",
+    "isSource": true,
+    "allow": false,
+    "dnsError": false
+  },
+  {
+    "enabled": true,
+    "pattern": "^https?://(?:l|lm)\\.(?:facebook|instagram)\\.com/",
+    "isSource": true,
+    "allow": false,
+    "dnsError": false
+  },
+  {
+    "enabled": true,
+    "pattern": "^https?://(?:www\\.)?google\\.[a-z.]+/(?:goto|url)\\?",
+    "isSource": true,
+    "allow": false,
+    "dnsError": false
+  },
+  {
+    "enabled": true,
+    "pattern": "^https?://(?:vk\\.cc|ya\\.cc|ok\\.me|t\\.co|t\\.ly|is\\.gd|v\\.gd|(?:[a-z0-9-]+\\.)?surl\\.li)/",
+    "isSource": true,
+    "allow": false,
+    "dnsError": false
+  },
+  {
+    "enabled": true,
+    "pattern": "^https?://(?:amzn|bit|clck|cutt|goo|rb|shorturl|tiny(?:url)?|wp)\\.[a-z]{2,}/\\S+",
+    "isSource": true,
+    "allow": false,
+    "dnsError": false
+  }
+]</pre>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
